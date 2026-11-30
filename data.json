@@ -67,7 +67,7 @@
   "recipes": [
     {
       "id": "rec_1",
-      "title": "Bánh quy bơ socola chip",
+      "title": "Gato Vani (cho khuôn tròn 16cm)",
       "category": "baking",
       "images": [
         "https://raw.githubusercontent.com/chuanhtoan/cooking-book/master/images/1796032176663_Screenshot_2026_11_30_154617.png.jpg"
@@ -135,11 +135,15 @@
         "Để máy ở tốc độ thấp nhất. Cho từng lòng đỏ trứng vào đánh hòa quyện thì dừng lại, không đánh quá nhiều. Sau khi cho lòng đỏ hỗn hợp vẫn bông mịn.",
         "Vẫn để máy ở tốc độ thấp nhất, cho từ từ dầu ăn men theo thành âu, nếu không quen có thể dùng thìa nhỏ để cho từng thìa vào. Không cho vào chính giữa âu. Sau khi cho hết dầu ăn, trứng vẫn phải rất bông, không bị loãng ra hay có nhiều bọt khí vỡ.",
         "Chia bột thành 2 – 3 phần, rây từng phần khắp miệng âu, trộn ở tốc độ thấp nhất đến khi vừa hòa quyện thì dừng lại. Mỗi phần bột chỉ mất vài giây để hòa quyện, không trộn quá nhiều. Sau khi trộn xong dùng phới dẹt vét thành âu vào fold lại nhẹ nhàng 1 vài lần.",
+        "Lưu ý:",
+        "Nếu trong quá trình cho dầu sữa vào thấy trứng có dấu hiệu loãng ra thì dừng lại, rây 1/3 lượng bột vào, cho 1 phần dầu sữa còn lại vào, đánh ở tốc độ thấp tới khi hòa quyện rồi lại cho phần bột và dầu tiếp theo.",
+        "Nếu máy đánh trứng của bạn dù ở tốc độ cao vẫn đánh quá mạnh, có thể cho dầu sữa và bột xen kẽ nhau (rây 1/3 lượng bột, cho 1/3 lượng dầu sữa, đánh đều rồi lại cho phần bột và dầu tiếp theo).",
         "Đổ bột vào khuôn, thả nhẹ khuôn xuống bàn 2 – 3 lần cho bột dàn phẳng và các bọt khí lớn vỡ bớt. Nướng bánh ở 165 độ C trong 30 phút, sau đó hạ xuống 160 độ và nướng thêm 20 - 25 phút. Lưu ý: nếu nướng có quạt hoặc dùng lò đối lưu, thì để nhiệt ở 150 - 155 độ C. Nếu nướng lò nhiệt yếu, nướng ở 165 độ C trong toàn thời gian.",
+        "Lưu ý: Với cốt bánh gato để làm bánh kem nên nướng khô hơn bình thường một chút để đảm bảo bánh chín hoàn toàn. Nướng lâu phần vỏ bánh sẽ hơi dày nhưng sau khi phủ kem vào bánh sẽ ẩm lại bình thường.",
         "Bánh chín là khi: mặt bánh vàng đều, mùi thơm, ấn tay lên mặt bánh sẽ thấy vết lõm đàn hồi trở lại. Sau khi bánh chín, úp ngược khuôn trên rack và để bánh nguội hoàn toàn trong khuôn. Khi bánh đã nguội, dùng tay tách nhẹ bánh với thành khuôn để lấy bánh ra.",
         "Bánh có thể bọc kín và để ở ngăn mát tủ lạnh trong 2 - 3 ngày hoặc ngăn đá tủ lạnh trong 3 tháng, khi ăn rã đông bánh sẽ mềm như mới."
       ],
-      "notes": "Nếu trong quá trình cho dầu sữa vào thấy trứng có dấu hiệu loãng ra thì dừng lại, rây 1/3 lượng bột vào, cho 1 phần dầu sữa còn lại vào, đánh ở tốc độ thấp tới khi hòa quyện rồi lại cho phần bột và dầu tiếp theo. Nếu máy đánh trứng của bạn dù ở tốc độ cao vẫn đánh quá mạnh, có thể cho dầu sữa và bột xen kẽ nhau (rây 1/3 lượng bột, cho 1/3 lượng dầu sữa, đánh đều rồi lại cho phần bột và dầu tiếp theo)."
+      "notes": "Nếu muốn tăng trứng, cần nhân tất cả lượng nguyên liệu với cùng một tỉ lệ (VD: làm 4 trứng thì nhân tất cả lượng nguyên liệu với 4/3)"
     }
   ]
 }
