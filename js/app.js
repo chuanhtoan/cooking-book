@@ -79,12 +79,66 @@ function filterCategory(cat) {
 	renderRecipes();
 }
 
+// --- QUY ĐỔI ĐƠN VỊ ---
+// Hệ số quy về đơn vị cơ sở: ml (thể tích) và gram (khối lượng)
+const UNIT_FACTORS = {
+	// Thể tích → ml
+	ml: 1, milliliter: 1,
+	l: 1000, liter: 1000, lít: 1000,
+	tsp: 5, teaspoon: 5,
+	tbsp: 15, tablespoon: 15,
+	cup: 240,
+	// Khối lượng → gram
+	g: 1, gram: 1, gam: 1,
+	kg: 1000, kilogram: 1000,
+	lb: 453.592, oz: 28.3495,
+};
+const VOLUME_SET = new Set(['ml', 'milliliter', 'l', 'liter', 'lít', 'tsp', 'teaspoon', 'tbsp', 'tablespoon', 'cup']);
+const WEIGHT_SET = new Set(['g', 'gram', 'gam', 'kg', 'kilogram', 'lb', 'oz']);
+
+function normalizeUnit(u) {
+	return String(u).trim().toLowerCase().replace(/\s+/g, '');
+}
+function unitType(u) {
+	const n = normalizeUnit(u);
+	if (VOLUME_SET.has(n)) return 'volume';
+	if (WEIGHT_SET.has(n)) return 'weight';
+	return null;
+}
+// Quy đổi amount từ fromUnit → toUnit. Trả về null nếu không quy đổi được.
+function convertUnit(amount, fromUnit, toUnit) {
+	const from = normalizeUnit(fromUnit);
+	const to = normalizeUnit(toUnit);
+	if (from === to) return Number(amount);
+	const ff = UNIT_FACTORS[from], tf = UNIT_FACTORS[to];
+	if (!ff || !tf || unitType(from) !== unitType(to)) return null;
+	return (Number(amount) * ff) / tf;
+}
+// Kiểm tra kho có đủ không, tính quy đổi đơn vị
+function hasEnoughStock(reqAmount, reqUnit, stockAmount, stockUnit) {
+	const reqN = normalizeUnit(reqUnit), stockN = normalizeUnit(stockUnit);
+	if (reqN === stockN) return Number(stockAmount) >= Number(reqAmount);
+	const reqInStockUnit = convertUnit(reqAmount, reqUnit, stockUnit);
+	if (reqInStockUnit !== null) return Number(stockAmount) >= reqInStockUnit;
+	return Number(stockAmount) >= Number(reqAmount); // fallback: so sánh thô
+}
+// Lượng cần trừ theo đơn vị kho (đã quy đổi)
+function getDeductAmount(reqAmount, reqUnit, stockUnit) {
+	const converted = convertUnit(reqAmount, reqUnit, stockUnit);
+	return converted !== null ? converted : Number(reqAmount);
+}
+// Format số gọn (bỏ trailing zeros)
+function fmtNum(n) {
+	return parseFloat(Number(n).toFixed(4)).toString();
+}
+
 function checkCanMake(recipe) {
 	if (!recipe.ingredients || recipe.ingredients.length === 0) return true;
 	return recipe.ingredients.every((req) => {
 		if (!req.ingredientId) return true;
 		const stock = appData.ingredients.find((i) => i.id === req.ingredientId);
-		return stock && Number(stock.amount) >= Number(req.amount);
+		if (!stock) return false;
+		return hasEnoughStock(req.amount, req.unit, stock.amount, stock.unit);
 	});
 }
 
@@ -178,8 +232,19 @@ function openDetailModal(id) {
 			const stock = appData.ingredients.find((s) => s.id === ing.ingredientId);
 			let stockStatus = '';
 			if (stock) {
-				const enough = Number(stock.amount) >= Number(ing.amount);
-				stockStatus = `<span class="text-xs ${enough ? 'text-emerald-600' : 'text-red-500 font-semibold'}">(Kho còn: ${stock.amount}${stock.unit})</span>`;
+				const enough = hasEnoughStock(ing.amount, ing.unit, stock.amount, stock.unit);
+				const sameUnit = normalizeUnit(ing.unit) === normalizeUnit(stock.unit);
+				let stockLabel = `Kho còn: ${stock.amount}${stock.unit}`;
+
+				// Nếu khác đơn vị và quy đổi được, hiện thêm giá trị quy đổi
+				if (!sameUnit) {
+					const reqInStockUnit = convertUnit(ing.amount, ing.unit, stock.unit);
+					if (reqInStockUnit !== null) {
+						stockLabel += ` (cần ${fmtNum(reqInStockUnit)}${stock.unit})`;
+					}
+				}
+
+				stockStatus = `<span class="text-xs ${enough ? 'text-emerald-600' : 'text-red-500 font-semibold'}">(${stockLabel})</span>`;
 			}
 			return `<li class="flex justify-between items-center border-b border-amber-100/60 pb-1">
             <span>• ${ing.name} ${stockStatus}</span>
@@ -221,7 +286,8 @@ async function deductIngredientsForRecipe(recipe) {
 		if (req.ingredientId) {
 			const stock = appData.ingredients.find((s) => s.id === req.ingredientId);
 			if (stock) {
-				stock.amount = Math.max(0, Number(stock.amount) - Number(req.amount));
+				const deduct = getDeductAmount(req.amount, req.unit, stock.unit);
+				stock.amount = Math.max(0, Number(stock.amount) - deduct);
 				deductedCount++;
 			}
 		}
