@@ -1,0 +1,554 @@
+let appData = { ingredients: [], recipes: [] };
+let currentCategory = 'all';
+let editingImages = []; // Lưu danh sách URL ảnh hiện tại khi sửa công thức
+
+// Khởi chạy ứng dụng
+document.addEventListener('DOMContentLoaded', async () => {
+	updateAdminUI();
+	await loadAllData();
+});
+
+function showLoading(text = 'Đang xử lý...') {
+	document.getElementById('loadingText').innerText = text;
+	document.getElementById('loadingOverlay').classList.remove('hidden');
+	document.getElementById('loadingOverlay').classList.add('flex');
+}
+
+function hideLoading() {
+	document.getElementById('loadingOverlay').classList.add('hidden');
+	document.getElementById('loadingOverlay').classList.remove('flex');
+}
+
+function updateAdminUI() {
+	const isAdmin = GitHubService.isAdmin();
+	document.getElementById('adminBadge').classList.toggle('hidden', !isAdmin);
+	document.querySelectorAll('.admin-only').forEach((el) => {
+		el.classList.toggle('hidden', !isAdmin);
+	});
+}
+
+async function loadAllData() {
+	showLoading('Đang tải sổ tay...');
+	try {
+		const res = await GitHubService.fetchData();
+		appData = res.content;
+		renderRecipes();
+		renderInventory();
+	} catch (err) {
+		alert(err.message);
+	} finally {
+		hideLoading();
+	}
+}
+
+// --- CHUYỂN TAB ---
+function switchTab(tab) {
+	const isRec = tab === 'recipes';
+	document.getElementById('sectionRecipes').classList.toggle('hidden', !isRec);
+	document.getElementById('sectionInventory').classList.toggle('hidden', isRec);
+
+	document.getElementById('tabRecipes').className =
+		`flex-1 py-3 text-center font-semibold border-b-2 transition ${isRec ? 'border-amber-600 text-amber-700' : 'border-transparent text-stone-500'}`;
+	document.getElementById('tabInventory').className =
+		`flex-1 py-3 text-center font-semibold border-b-2 transition ${!isRec ? 'border-amber-600 text-amber-700' : 'border-transparent text-stone-500'}`;
+}
+
+// --- RENDER CÔNG THỨC ---
+function filterCategory(cat) {
+	currentCategory = cat;
+	document.querySelectorAll('.cat-btn').forEach((btn) => {
+		const active = btn.dataset.cat === cat;
+		btn.className = active
+			? 'cat-btn bg-amber-600 text-white px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap'
+			: 'cat-btn bg-white text-stone-600 border border-stone-200 px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap';
+	});
+	renderRecipes();
+}
+
+function checkCanMake(recipe) {
+	if (!recipe.ingredients || recipe.ingredients.length === 0) return true;
+	return recipe.ingredients.every((req) => {
+		if (!req.ingredientId) return true;
+		const stock = appData.ingredients.find((i) => i.id === req.ingredientId);
+		return stock && Number(stock.amount) >= Number(req.amount);
+	});
+}
+
+function renderRecipes() {
+	const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+	const grid = document.getElementById('recipesGrid');
+
+	const filtered = appData.recipes.filter((r) => {
+		const matchCat =
+			currentCategory === 'all' ||
+			(currentCategory === 'can_make' && checkCanMake(r)) ||
+			r.category === currentCategory;
+		const matchKey =
+			r.title.toLowerCase().includes(keyword) || r.ingredients.some((i) => i.name.toLowerCase().includes(keyword));
+		return matchCat && matchKey;
+	});
+
+	if (filtered.length === 0) {
+		grid.innerHTML = `<div class="col-span-full text-center py-12 text-stone-400">Không tìm thấy công thức nào phù hợp.</div>`;
+		return;
+	}
+
+	grid.innerHTML = filtered
+		.map((r) => {
+			const cover =
+				r.images && r.images.length > 0 ? r.images[0] : 'https://placehold.co/600x400/fef3c7/92400e?text=No+Image';
+			const catLabel = r.category === 'baking' ? '🍰 Làm bánh' : '🍹 Pha chế';
+			const canMake = checkCanMake(r);
+
+			return `
+        <div onclick="openDetailModal('${r.id}')" class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">
+            <div class="relative h-44 bg-stone-100">
+                <img src="${cover}" alt="${r.title}" class="w-full h-full object-cover">
+                <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur px-2.5 py-0.5 rounded-full text-xs font-semibold text-stone-700">${catLabel}</span>
+                ${r.images && r.images.length > 1 ? `<span class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-md"><i class="fa-regular fa-images mr-1"></i>${r.images.length}</span>` : ''}
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                    <h3 class="font-bold text-base text-stone-800 line-clamp-1 mb-1">${r.title}</h3>
+                    <p class="text-xs text-stone-500 line-clamp-2">${r.ingredients.map((i) => `${i.name} (${i.amount}${i.unit})`).join(', ')}</p>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-stone-100 flex justify-between items-center text-xs">
+                    <span class="${canMake ? 'text-emerald-600 font-medium' : 'text-amber-600'}">
+                        ${canMake ? '<i class="fa-solid fa-circle-check mr-1"></i>Đủ nguyên liệu' : '<i class="fa-solid fa-circle-exclamation mr-1"></i>Thiếu nguyên liệu'}
+                    </span>
+                    ${r.videoUrl ? '<span class="text-red-500"><i class="fa-brands fa-youtube"></i> Video</span>' : ''}
+                </div>
+            </div>
+        </div>`;
+		})
+		.join('');
+}
+
+// --- CHI TIẾT MÓN & TRỪ KHO ---
+function openDetailModal(id) {
+	const r = appData.recipes.find((item) => item.id === id);
+	if (!r) return;
+
+	document.getElementById('detailCategory').innerText = r.category === 'baking' ? '🍰 Làm bánh' : '🍹 Pha chế';
+	document.getElementById('detailTitle').innerText = r.title;
+
+	// Gallery ảnh
+	const galleryEl = document.getElementById('detailGallery');
+	if (r.images && r.images.length > 0) {
+		galleryEl.innerHTML = `
+            <div class="flex gap-2 overflow-x-auto pb-2 snap-x">
+                ${r.images.map((img) => `<img src="${img}" onclick="window.open('${img}', '_blank')" class="h-52 sm:h-64 rounded-xl object-cover snap-center cursor-zoom-in border border-stone-200">`).join('')}
+            </div>
+            <p class="text-[11px] text-stone-400 mt-1">* Vuốt ngang để xem thêm ảnh, bấm vào ảnh để phóng to.</p>
+        `;
+	} else {
+		galleryEl.innerHTML = '';
+	}
+
+	// Video (Tự động nhúng YouTube nếu là link YouTube)
+	const videoEl = document.getElementById('detailVideo');
+	if (r.videoUrl) {
+		const ytMatch = r.videoUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+		if (ytMatch) {
+			videoEl.innerHTML = `<div class="aspect-video rounded-xl overflow-hidden bg-black"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allowfullscreen></iframe></div>`;
+		} else {
+			videoEl.innerHTML = `<a href="${r.videoUrl}" target="_blank" class="inline-flex items-center gap-2 bg-red-50 text-red-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-100"><i class="fa-solid fa-play"></i>Xem video hướng dẫn</a>`;
+		}
+	} else {
+		videoEl.innerHTML = '';
+	}
+
+	// Nguyên liệu đối chiếu kho
+	document.getElementById('detailIngredients').innerHTML = r.ingredients
+		.map((ing) => {
+			const stock = appData.ingredients.find((s) => s.id === ing.ingredientId);
+			let stockStatus = '';
+			if (stock) {
+				const enough = Number(stock.amount) >= Number(ing.amount);
+				stockStatus = `<span class="text-xs ${enough ? 'text-emerald-600' : 'text-red-500 font-semibold'}">(Kho còn: ${stock.amount}${stock.unit})</span>`;
+			}
+			return `<li class="flex justify-between items-center border-b border-amber-100/60 pb-1">
+            <span>• ${ing.name} ${stockStatus}</span>
+            <span class="font-bold text-stone-800">${ing.amount} ${ing.unit}</span>
+        </li>`;
+		})
+		.join('');
+
+	// Các bước
+	document.getElementById('detailSteps').innerHTML = r.steps
+		.map((s) => `<li class="leading-relaxed">${s}</li>`)
+		.join('');
+
+	// Ghi chú
+	const notesBox = document.getElementById('detailNotesBox');
+	if (r.notes) {
+		notesBox.classList.remove('hidden');
+		document.getElementById('detailNotes').innerText = r.notes;
+	} else {
+		notesBox.classList.add('hidden');
+	}
+
+	// Gán sự kiện nút Admin
+	document.getElementById('btnEditRecipe').onclick = () => {
+		closeModal('detailModal');
+		openRecipeForm(r.id);
+	};
+	document.getElementById('btnDeleteRecipe').onclick = () => deleteRecipe(r.id);
+	document.getElementById('btnCookedThis').onclick = () => deductIngredientsForRecipe(r);
+
+	document.getElementById('detailModal').classList.remove('hidden');
+}
+
+async function deductIngredientsForRecipe(recipe) {
+	if (!confirm(`Xác nhận trừ nguyên liệu của món "${recipe.title}" khỏi kho?`)) return;
+
+	let deductedCount = 0;
+	recipe.ingredients.forEach((req) => {
+		if (req.ingredientId) {
+			const stock = appData.ingredients.find((s) => s.id === req.ingredientId);
+			if (stock) {
+				stock.amount = Math.max(0, Number(stock.amount) - Number(req.amount));
+				deductedCount++;
+			}
+		}
+	});
+
+	if (deductedCount === 0) {
+		alert('Công thức này chưa liên kết nguyên liệu nào với kho!');
+		return;
+	}
+
+	showLoading('Đang cập nhật kho nguyên liệu...');
+	try {
+		await GitHubService.saveData(appData, `Deduct stock for ${recipe.title}`);
+		renderInventory();
+		renderRecipes();
+		openDetailModal(recipe.id); // Refresh lại modal
+		alert('Đã trừ nguyên liệu khỏi kho thành công!');
+	} catch (err) {
+		alert(err.message);
+	} finally {
+		hideLoading();
+	}
+}
+
+// --- FORM THÊM / SỬA CÔNG THỨC ---
+function openRecipeForm(id = null) {
+	document.getElementById('recipeForm').reset();
+	document.getElementById('formIngredientsList').innerHTML = '';
+	editingImages = [];
+
+	if (id) {
+		const r = appData.recipes.find((item) => item.id === id);
+		document.getElementById('formModalTitle').innerText = 'Sửa công thức';
+		document.getElementById('recId').value = r.id;
+		document.getElementById('recTitle').value = r.title;
+		document.getElementById('recCategory').value = r.category;
+		document.getElementById('recVideo').value = r.videoUrl || '';
+		document.getElementById('recSteps').value = r.steps.join('\n');
+		document.getElementById('recNotes').value = r.notes || '';
+		editingImages = [...(r.images || [])];
+		r.ingredients.forEach((ing) => addIngredientRow(ing));
+	} else {
+		document.getElementById('formModalTitle').innerText = 'Thêm công thức mới';
+		document.getElementById('recId').value = '';
+		addIngredientRow();
+	}
+
+	renderExistingImagesPreview();
+	document.getElementById('formModal').classList.remove('hidden');
+}
+
+function renderExistingImagesPreview() {
+	const container = document.getElementById('existingImagesPreview');
+	container.innerHTML = editingImages
+		.map(
+			(url, idx) => `
+        <div class="relative group h-20 rounded-lg overflow-hidden border border-stone-200">
+            <img src="${url}" class="w-full h-full object-cover">
+            <button type="button" onclick="removeExistingImage(${idx})" class="absolute top-1 right-1 bg-red-600 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center shadow">×</button>
+        </div>
+    `,
+		)
+		.join('');
+}
+
+function removeExistingImage(idx) {
+	editingImages.splice(idx, 1);
+	renderExistingImagesPreview();
+}
+
+function addIngredientRow(data = { ingredientId: '', name: '', amount: '', unit: 'gram' }) {
+	const list = document.getElementById('formIngredientsList');
+	const row = document.createElement('div');
+	row.className = 'grid grid-cols-12 gap-1.5 items-center ing-row';
+
+	const stockOptions = appData.ingredients
+		.map(
+			(s) =>
+				`<option value="${s.id}" data-name="${s.name}" data-unit="${s.unit}" ${data.ingredientId === s.id ? 'selected' : ''}>${s.name} (Kho: ${s.amount}${s.unit})</option>`,
+		)
+		.join('');
+
+	row.innerHTML = `
+        <select onchange="onSelectStockIngredient(this)" class="col-span-5 border border-stone-300 rounded-lg px-2 py-1.5 text-xs bg-white ing-select">
+            <option value="">-- Nhập tự do --</option>
+            ${stockOptions}
+        </select>
+        <input type="text" placeholder="Tên NL" value="${data.name}" required class="col-span-3 border border-stone-300 rounded-lg px-2 py-1.5 text-xs ing-name">
+        <input type="number" step="any" placeholder="SL" value="${data.amount}" required class="col-span-2 border border-stone-300 rounded-lg px-2 py-1.5 text-xs ing-amount">
+        <input type="text" placeholder="ĐV" value="${data.unit}" required class="col-span-1 border border-stone-300 rounded-lg px-1.5 py-1.5 text-xs ing-unit">
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-red-500 text-center hover:bg-red-50 rounded py-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
+    `;
+	list.appendChild(row);
+}
+
+function onSelectStockIngredient(selectEl) {
+	const row = selectEl.closest('.ing-row');
+	const opt = selectEl.options[selectEl.selectedIndex];
+	if (opt.value) {
+		row.querySelector('.ing-name').value = opt.dataset.name;
+		row.querySelector('.ing-unit').value = opt.dataset.unit;
+	}
+}
+
+async function handleSaveRecipe(e) {
+	e.preventDefault();
+	const fileInput = document.getElementById('recImageFiles');
+	const files = Array.from(fileInput.files);
+
+	if (editingImages.length + files.length > 20) {
+		alert('Tổng số hình ảnh cho mỗi món tối đa 20 hình!');
+		return;
+	}
+
+	showLoading('Đang xử lý và đẩy dữ liệu lên GitHub...');
+	try {
+		// 1. Upload các ảnh mới (nếu có)
+		const uploadedUrls = [];
+		for (let i = 0; i < files.length; i++) {
+			showLoading(`Đang nén & upload ảnh ${i + 1}/${files.length}...`);
+			const url = await GitHubService.uploadImage(files[i]);
+			uploadedUrls.push(url);
+		}
+
+		// 2. Gom dữ liệu nguyên liệu
+		const ingredients = Array.from(document.querySelectorAll('.ing-row')).map((row) => ({
+			ingredientId: row.querySelector('.ing-select').value,
+			name: row.querySelector('.ing-name').value.trim(),
+			amount: Number(row.querySelector('.ing-amount').value),
+			unit: row.querySelector('.ing-unit').value.trim(),
+		}));
+
+		const id = document.getElementById('recId').value;
+		const recipeObj = {
+			id: id || 'rec_' + Date.now(),
+			title: document.getElementById('recTitle').value.trim(),
+			category: document.getElementById('recCategory').value,
+			images: [...editingImages, ...uploadedUrls],
+			videoUrl: document.getElementById('recVideo').value.trim(),
+			ingredients,
+			steps: document
+				.getElementById('recSteps')
+				.value.split('\n')
+				.map((s) => s.trim())
+				.filter(Boolean),
+			notes: document.getElementById('recNotes').value.trim(),
+		};
+
+		if (id) {
+			const idx = appData.recipes.findIndex((r) => r.id === id);
+			appData.recipes[idx] = recipeObj;
+		} else {
+			appData.recipes.unshift(recipeObj);
+		}
+
+		showLoading('Đang lưu file data.json...');
+		await GitHubService.saveData(appData, `Save recipe: ${recipeObj.title}`);
+
+		closeModal('formModal');
+		renderRecipes();
+	} catch (err) {
+		alert(err.message);
+	} finally {
+		hideLoading();
+	}
+}
+
+async function deleteRecipe(id) {
+	if (!confirm('Bạn chắc chắn muốn xóa công thức này?')) return;
+	showLoading('Đang xóa công thức...');
+	try {
+		appData.recipes = appData.recipes.filter((r) => r.id !== id);
+		await GitHubService.saveData(appData, `Delete recipe ${id}`);
+		closeModal('detailModal');
+		renderRecipes();
+	} catch (err) {
+		alert(err.message);
+	} finally {
+		hideLoading();
+	}
+}
+
+// --- QUẢN LÝ KHO NGUYÊN LIỆU ---
+function renderInventory() {
+	const list = document.getElementById('inventoryList');
+	const isAdmin = GitHubService.isAdmin();
+	let lowStockCount = 0;
+
+	if (appData.ingredients.length === 0) {
+		list.innerHTML = `<p class="text-center py-8 text-stone-400 text-sm">Kho đang trống. Hãy thêm nguyên liệu!</p>`;
+		return;
+	}
+
+	list.innerHTML = appData.ingredients
+		.map((ing) => {
+			const isLow = Number(ing.amount) <= Number(ing.min || 0);
+			if (isLow) lowStockCount++;
+
+			return `
+        <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isLow ? 'bg-red-50/60 -mx-4 px-4 rounded-lg' : ''}">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="font-semibold text-stone-800">${ing.name}</span>
+                    ${isLow ? '<span class="text-[11px] bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">Sắp hết</span>' : ''}
+                </div>
+                <p class="text-sm ${isLow ? 'text-red-600 font-bold' : 'text-stone-600'}">
+                    Còn lại: ${ing.amount} ${ing.unit}
+                </p>
+            </div>
+
+            ${
+							isAdmin
+								? `
+            <div class="flex items-center gap-1.5">
+                <button onclick="quickAdjustStock('${ing.id}', -10)" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 rounded text-xs font-bold">-10</button>
+                <button onclick="quickAdjustStock('${ing.id}', 50)" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 rounded text-xs font-bold">+50</button>
+                <button onclick="openIngredientModal('${ing.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded"><i class="fa-solid fa-pen text-xs"></i></button>
+                <button onclick="deleteIngredient('${ing.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded"><i class="fa-solid fa-trash text-xs"></i></button>
+            </div>`
+								: ''
+						}
+        </div>`;
+		})
+		.join('');
+
+	const badge = document.getElementById('lowStockBadge');
+	badge.innerText = lowStockCount;
+	badge.classList.toggle('hidden', lowStockCount === 0);
+}
+
+async function quickAdjustStock(id, delta) {
+	const ing = appData.ingredients.find((i) => i.id === id);
+	if (!ing) return;
+	ing.amount = Math.max(0, Number(ing.amount) + delta);
+	renderInventory(); // Cập nhật UI ngay cho mượt
+
+	try {
+		await GitHubService.saveData(appData, `Quick adjust ${ing.name}`);
+		renderRecipes();
+	} catch (err) {
+		alert('Lỗi đồng bộ kho: ' + err.message);
+	}
+}
+
+function openIngredientModal(id = null) {
+	if (id) {
+		const ing = appData.ingredients.find((i) => i.id === id);
+		document.getElementById('ingModalTitle').innerText = 'Cập nhật nguyên liệu';
+		document.getElementById('ingId').value = ing.id;
+		document.getElementById('ingName').value = ing.name;
+		document.getElementById('ingAmount').value = ing.amount;
+		document.getElementById('ingUnit').value = ing.unit;
+		document.getElementById('ingMin').value = ing.min || 0;
+	} else {
+		document.getElementById('ingModalTitle').innerText = 'Thêm nguyên liệu mới';
+		document.getElementById('ingId').value = '';
+		document.getElementById('ingName').value = '';
+		document.getElementById('ingAmount').value = '';
+		document.getElementById('ingUnit').value = 'gram';
+		document.getElementById('ingMin').value = '50';
+	}
+	document.getElementById('ingredientModal').classList.remove('hidden');
+}
+
+async function handleSaveIngredient(e) {
+	e.preventDefault();
+	const id = document.getElementById('ingId').value;
+	const obj = {
+		id: id || 'ing_' + Date.now(),
+		name: document.getElementById('ingName').value.trim(),
+		amount: Number(document.getElementById('ingAmount').value),
+		unit: document.getElementById('ingUnit').value.trim(),
+		min: Number(document.getElementById('ingMin').value),
+	};
+
+	if (id) {
+		const idx = appData.ingredients.findIndex((i) => i.id === id);
+		appData.ingredients[idx] = obj;
+	} else {
+		appData.ingredients.push(obj);
+	}
+
+	showLoading('Đang lưu kho nguyên liệu...');
+	try {
+		await GitHubService.saveData(appData, `Save ingredient: ${obj.name}`);
+		closeModal('ingredientModal');
+		renderInventory();
+		renderRecipes();
+	} catch (err) {
+		alert(err.message);
+	} finally {
+		hideLoading();
+	}
+}
+
+async function deleteIngredient(id) {
+	if (!confirm('Xóa nguyên liệu này khỏi kho?')) return;
+	showLoading('Đang xóa...');
+	try {
+		appData.ingredients = appData.ingredients.filter((i) => i.id !== id);
+		await GitHubService.saveData(appData, `Delete ingredient ${id}`);
+		renderInventory();
+		renderRecipes();
+	} catch (err) {
+		alert(err.message);
+	} finally {
+		hideLoading();
+	}
+}
+
+// --- CÀI ĐẶT GITHUB & TIỆN ÍCH ---
+function openSettingsModal() {
+	const cfg = GitHubService.getConfig();
+	document.getElementById('cfgOwner').value = cfg.owner;
+	document.getElementById('cfgRepo').value = cfg.repo;
+	document.getElementById('cfgBranch').value = cfg.branch;
+	document.getElementById('cfgToken').value = cfg.token;
+	document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+async function saveSettings() {
+	localStorage.setItem('gh_owner', document.getElementById('cfgOwner').value.trim());
+	localStorage.setItem('gh_repo', document.getElementById('cfgRepo').value.trim());
+	localStorage.setItem('gh_branch', document.getElementById('cfgBranch').value.trim() || 'main');
+	localStorage.setItem('gh_token', document.getElementById('cfgToken').value.trim());
+
+	closeModal('settingsModal');
+	updateAdminUI();
+	await loadAllData();
+}
+
+function clearSettings() {
+	localStorage.removeItem('gh_owner');
+	localStorage.removeItem('gh_repo');
+	localStorage.removeItem('gh_branch');
+	localStorage.removeItem('gh_token');
+	closeModal('settingsModal');
+	updateAdminUI();
+	loadAllData();
+}
+
+function closeModal(id) {
+	document.getElementById(id).classList.add('hidden');
+}

@@ -1,0 +1,38 @@
+{
+	"ingredients": [
+		{ "id": "ing_1", "name": "Trứng gà (60g/quả cả vỏ)", "amount": 3, "unit": "quả", "min": 0 },
+		{ "id": "ing_2", "name": "Bột mì đa dụng (bột số 11)", "amount": 30, "unit": "gram", "min": 0 },
+		{ "id": "ing_3", "name": "Tinh bột ngô", "amount": 30, "unit": "gram", "min": 0 },
+		{ "id": "ing_4", "name": "Dầu ăn", "amount": 20, "unit": "gram", "min": 0 },
+		{ "id": "ing_5", "name": "Sữa tươi không đường", "amount": 10, "unit": "gram", "min": 0 },
+		{ "id": "ing_6", "name": "Chiết xuất vani", "amount": 0.5, "unit": "tsp", "min": 0 },
+		{ "id": "ing_7", "name": "Muối", "amount": 1, "unit": "nhúm nhỏ", "min": 0 },
+		{ "id": "ing_8", "name": "Cream of tartar", "amount": 0.25, "unit": "tsp", "min": 0 },
+		{ "id": "ing_9", "name": "Đường (50 - 60g)", "amount": 50, "unit": "gram", "min": 0 }
+	],
+	"recipes": [
+		{
+			"id": "rec_1",
+			"title": "Bánh quy bơ socola chip",
+			"category": "baking",
+			"images": [],
+			"videoUrl": "https://youtu.be/GUmHzpc-y1g?si=v1FVkdAB-nqZOX-Q",
+			"ingredients": [
+				{ "ingredientId": "ing_1", "name": "Trứng gà (60g/quả cả vỏ)", "amount": 3, "unit": "quả" },
+				{ "ingredientId": "ing_2", "name": "Bột mì đa dụng (bột số 11)", "amount": 30, "unit": "gram" },
+				{ "ingredientId": "ing_3", "name": "Tinh bột ngô", "amount": 30, "unit": "gram" },
+				{ "ingredientId": "ing_4", "name": "Dầu ăn", "amount": 20, "unit": "gram" },
+				{ "ingredientId": "ing_5", "name": "Sữa tươi không đường", "amount": 10, "unit": "gram" },
+				{ "ingredientId": "ing_6", "name": "Chiết xuất vani", "amount": 0.5, "unit": "tsp" },
+				{ "ingredientId": "ing_7", "name": "Muối", "amount": 1, "unit": "nhúm nhỏ" },
+				{ "ingredientId": "ing_8", "name": "Cream of tartar", "amount": 0.25, "unit": "tsp" },
+				{ "ingredientId": "ing_9", "name": "Đường (50 - 60g)", "amount": 50, "unit": "gram" }
+			],
+			"steps": [
+				"Đánh mềm bơ lạt với đường ở tốc độ trung bình.",
+				"Trộn bột mì và socola chip, nướng 175°C trong 15 phút."
+			],
+			"notes": "Để bơ ở nhiệt độ phòng 15 phút trước khi đánh."
+		}
+	]
+}
