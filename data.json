@@ -182,6 +182,8 @@
         "https://raw.githubusercontent.com/chuanhtoan/cooking-book/master/images/1796033615083_4249fb73_59ec_441b_b8eb_d4cd2fc3fe98.jpg.jpg"
       ],
       "videoUrl": "https://youtu.be/GUmHzpc-y1g?si=v1FVkdAB-nqZOX-Q",
+      "prepTime": 30,
+      "cookTime": 60,
       "ingredients": [
         {
           "ingredientId": "ing_1",
