@@ -90,7 +90,9 @@
       "id": "rec_1796035543992",
       "title": "Cacao nóng",
       "category": "drink",
-      "images": [],
+      "images": [
+        "https://raw.githubusercontent.com/chuanhtoan/cooking-book/master/images/1796035620992_Screenshot_2026_11_30_174646.png.jpg"
+      ],
       "videoUrl": "https://youtu.be/kfnrzZ1zEYM?si=ouY0z41nDsW_sObZ",
       "ingredients": [
         {
