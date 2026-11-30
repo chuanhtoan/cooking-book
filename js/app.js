@@ -9,6 +9,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 	await loadAllData();
 });
 
+// Đóng modal bằng phím ESC
+document.addEventListener('keydown', (e) => {
+	if (e.key !== 'Escape') return;
+	const modals = ['detailModal', 'formModal', 'ingredientModal', 'settingsModal'];
+	for (const id of modals) {
+		const el = document.getElementById(id);
+		if (el && !el.classList.contains('hidden')) {
+			closeModal(id);
+			break;
+		}
+	}
+});
+
 function showLoading(text = 'Đang xử lý...') {
 	document.getElementById('loadingText').innerText = text;
 	document.getElementById('loadingOverlay').classList.remove('hidden');

@@ -123,7 +123,7 @@
     </main>
 
     <!-- MODAL 1: CHI TIẾT CÔNG THỨC -->
-    <div id="detailModal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-2 sm:p-4">
+    <div id="detailModal" onclick="if(event.target===this)closeModal('detailModal')" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-2 sm:p-4">
         <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-xl">
             <div
                 class="sticky top-0 bg-white/95 backdrop-blur px-5 py-3 border-b border-stone-100 flex justify-between items-center z-10">
@@ -184,7 +184,7 @@
     </div>
 
     <!-- MODAL 2: THÊM / SỬA CÔNG THỨC -->
-    <div id="formModal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-2 sm:p-4">
+    <div id="formModal" onclick="if(event.target===this)closeModal('formModal')" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-2 sm:p-4">
         <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-xl">
             <div
                 class="sticky top-0 bg-white px-5 py-3 border-b border-stone-100 flex justify-between items-center z-10">
@@ -264,7 +264,7 @@
     </div>
 
     <!-- MODAL 3: THÊM / SỬA NGUYÊN LIỆU KHO -->
-    <div id="ingredientModal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4">
+    <div id="ingredientModal" onclick="if(event.target===this)closeModal('ingredientModal')" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
             <h3 id="ingModalTitle" class="font-bold text-lg mb-4">Thêm nguyên liệu vào kho</h3>
             <form onsubmit="handleSaveIngredient(event)" class="space-y-3">
@@ -302,7 +302,7 @@
     </div>
 
     <!-- MODAL 4: CÀI ĐẶT GITHUB TOKEN -->
-    <div id="settingsModal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4">
+    <div id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')" class="fixed inset-0 bg-black/60 z-40 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
             <div class="flex justify-between items-center mb-3">
                 <h3 class="font-bold text-lg"><i class="fa-brands fa-github mr-1.5"></i>Kết nối GitHub Admin</h3>
