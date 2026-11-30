@@ -62,6 +62,13 @@
       "amount": 50,
       "unit": "gram",
       "min": 0
+    },
+    {
+      "id": "ing_1796034225189",
+      "name": "Bơ lạt",
+      "amount": 500,
+      "unit": "gram",
+      "min": 0
     }
   ],
   "recipes": [
