@@ -37,8 +37,8 @@
     },
     {
       "id": "ing_6",
-      "name": "Chiết xuất vani",
-      "amount": 0.5,
+      "name": "Vani",
+      "amount": 50,
       "unit": "tsp",
       "min": 0
     },
