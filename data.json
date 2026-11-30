@@ -67,9 +67,12 @@
   "recipes": [
     {
       "id": "rec_1",
-      "title": "Gato Vani (cho khuôn tròn 16cm)",
+      "title": "Gato Vani",
       "category": "baking",
-      "images": [],
+      "images": [
+        "https://raw.githubusercontent.com/chuanhtoan/cooking-book/master/images/1796033534885_27548751_8b30_43ac_acfa_b4294ba13f80.jpg.jpg",
+        "https://raw.githubusercontent.com/chuanhtoan/cooking-book/master/images/1796033615083_4249fb73_59ec_441b_b8eb_d4cd2fc3fe98.jpg.jpg"
+      ],
       "videoUrl": "https://youtu.be/GUmHzpc-y1g?si=v1FVkdAB-nqZOX-Q",
       "ingredients": [
         {
@@ -141,7 +144,7 @@
         "Bánh chín là khi: mặt bánh vàng đều, mùi thơm, ấn tay lên mặt bánh sẽ thấy vết lõm đàn hồi trở lại. Sau khi bánh chín, úp ngược khuôn trên rack và để bánh nguội hoàn toàn trong khuôn. Khi bánh đã nguội, dùng tay tách nhẹ bánh với thành khuôn để lấy bánh ra.",
         "Bánh có thể bọc kín và để ở ngăn mát tủ lạnh trong 2 - 3 ngày hoặc ngăn đá tủ lạnh trong 3 tháng, khi ăn rã đông bánh sẽ mềm như mới."
       ],
-      "notes": "Nếu muốn tăng trứng, cần nhân tất cả lượng nguyên liệu với cùng một tỉ lệ (VD: làm 4 trứng thì nhân tất cả lượng nguyên liệu với 4/3)"
+      "notes": "Cho khuôn tròn 16cm. Nếu muốn tăng trứng, cần nhân tất cả lượng nguyên liệu với cùng một tỉ lệ (VD: làm 4 trứng thì nhân tất cả lượng nguyên liệu với 4/3)"
     }
   ]
 }
