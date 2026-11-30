@@ -2,6 +2,8 @@ let appData = { ingredients: [], recipes: [] };
 let currentCategory = 'all';
 let editingImages = []; // Lưu danh sách URL ảnh hiện tại khi sửa công thức
 let removedImages = []; // Lưu danh sách URL ảnh đã bị xóa khi sửa, để clean trên GitHub sau khi lưu
+let lightboxImages = [];
+let lightboxIndex = 0;
 
 // Khởi chạy ứng dụng
 document.addEventListener('DOMContentLoaded', async () => {
@@ -9,8 +11,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 	await loadAllData();
 });
 
-// Đóng modal bằng phím ESC
+// Đóng modal bằng phím ESC & điều hướng ảnh trong Lightbox
 document.addEventListener('keydown', (e) => {
+	const lightbox = document.getElementById('imageLightboxModal');
+	if (lightbox && !lightbox.classList.contains('hidden')) {
+		if (e.key === 'Escape') {
+			closeModal('imageLightboxModal');
+			return;
+		}
+		if (e.key === 'ArrowLeft') {
+			changeLightboxImage(-1);
+			return;
+		}
+		if (e.key === 'ArrowRight') {
+			changeLightboxImage(1);
+			return;
+		}
+	}
 	if (e.key !== 'Escape') return;
 	const modals = ['detailModal', 'formModal', 'ingredientModal', 'settingsModal'];
 	for (const id of modals) {
@@ -142,6 +159,16 @@ function checkCanMake(recipe) {
 	});
 }
 
+function formatDuration(minutes) {
+	const mins = Number(minutes);
+	if (mins >= 60) {
+		const h = Math.floor(mins / 60);
+		const m = mins % 60;
+		return m ? `${h}g ${m}p` : `${h} giờ`;
+	}
+	return `${mins} phút`;
+}
+
 function renderRecipes() {
 	const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
 	const grid = document.getElementById('recipesGrid');
@@ -167,6 +194,15 @@ function renderRecipes() {
 				r.images && r.images.length > 0 ? r.images[0] : 'https://placehold.co/600x400/fef3c7/92400e?text=No+Image';
 			const catLabel = r.category === 'baking' ? '🍰 Làm bánh' : '🍹 Pha chế';
 			const canMake = checkCanMake(r);
+			const prep = Number(r.prepTime) || 0;
+			const cook = Number(r.cookTime) || 0;
+			const timeHtml =
+				prep > 0 || cook > 0
+					? `<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500 mt-1">
+                        ${prep > 0 ? `<span><i class="fa-regular fa-clock mr-1"></i>Chuẩn bị: ${formatDuration(prep)}</span>` : ''}
+                        ${cook > 0 ? `<span><i class="fa-solid fa-fire text-amber-500 mr-1"></i>Nấu: ${formatDuration(cook)}</span>` : ''}
+                    </div>`
+					: '';
 
 			return `
         <div onclick="openDetailModal('${r.id}')" class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">
@@ -178,7 +214,7 @@ function renderRecipes() {
             <div class="p-4 flex-1 flex flex-col justify-between">
                 <div>
                     <h3 class="font-bold text-base text-stone-800 line-clamp-1 mb-1">${r.title}</h3>
-                    <p class="text-xs text-stone-500 line-clamp-2">${r.ingredients.map((i) => `${i.name} (${i.amount}${i.unit})`).join(', ')}</p>
+                    ${timeHtml}
                 </div>
                 <div class="mt-3 pt-2.5 border-t border-stone-100 flex justify-between items-center text-xs">
                     <span class="${canMake ? 'text-emerald-600 font-medium' : 'text-amber-600'}">
@@ -200,16 +236,33 @@ function openDetailModal(id) {
 	document.getElementById('detailCategory').innerText = r.category === 'baking' ? '🍰 Làm bánh' : '🍹 Pha chế';
 	document.getElementById('detailTitle').innerText = r.title;
 
+	// Thời gian chuẩn bị & nấu
+	const prep = Number(r.prepTime) || 0;
+	const cook = Number(r.cookTime) || 0;
+	const timesBox = document.getElementById('detailTimes');
+	const toggleTimeBadge = (elId, show, text) => {
+		const el = document.getElementById(elId);
+		el.classList.toggle('hidden', !show);
+		el.classList.toggle('inline-flex', show);
+		if (show) el.querySelector('span').innerText = text;
+	};
+	toggleTimeBadge('detailPrepTime', prep > 0, `Chuẩn bị: ${formatDuration(prep)}`);
+	toggleTimeBadge('detailCookTime', cook > 0, `Nấu: ${formatDuration(cook)}`);
+	toggleTimeBadge('detailTotalTime', prep > 0 && cook > 0, `Tổng: ${formatDuration(prep + cook)}`);
+	timesBox.classList.toggle('hidden', prep === 0 && cook === 0);
+
 	// Gallery ảnh
 	const galleryEl = document.getElementById('detailGallery');
 	if (r.images && r.images.length > 0) {
+		lightboxImages = [...r.images];
 		galleryEl.innerHTML = `
             <div class="flex gap-2 overflow-x-auto pb-2 snap-x">
-                ${r.images.map((img) => `<img src="${img}" onclick="window.open('${img}', '_blank')" class="h-52 sm:h-64 rounded-xl object-cover snap-center cursor-zoom-in border border-stone-200">`).join('')}
+                ${r.images.map((img, idx) => `<img src="${img}" onclick="openImageLightbox(${idx})" class="h-52 sm:h-64 rounded-xl object-cover snap-center cursor-zoom-in border border-stone-200">`).join('')}
             </div>
             <p class="text-[11px] text-stone-400 mt-1">* Vuốt ngang để xem thêm ảnh, bấm vào ảnh để phóng to.</p>
         `;
 	} else {
+		lightboxImages = [];
 		galleryEl.innerHTML = '';
 	}
 
@@ -326,6 +379,8 @@ function openRecipeForm(id = null) {
 		document.getElementById('recTitle').value = r.title;
 		document.getElementById('recCategory').value = r.category;
 		document.getElementById('recVideo').value = r.videoUrl || '';
+		document.getElementById('recPrepTime').value = r.prepTime || '';
+		document.getElementById('recCookTime').value = r.cookTime || '';
 		document.getElementById('recSteps').value = r.steps.join('\n');
 		document.getElementById('recNotes').value = r.notes || '';
 		editingImages = [...(r.images || [])];
@@ -423,12 +478,16 @@ async function handleSaveRecipe(e) {
 		}));
 
 		const id = document.getElementById('recId').value;
+		const prepVal = document.getElementById('recPrepTime').value;
+		const cookVal = document.getElementById('recCookTime').value;
 		const recipeObj = {
 			id: id || 'rec_' + Date.now(),
 			title: document.getElementById('recTitle').value.trim(),
 			category: document.getElementById('recCategory').value,
 			images: [...editingImages, ...uploadedUrls],
 			videoUrl: document.getElementById('recVideo').value.trim(),
+			prepTime: prepVal ? Number(prepVal) : null,
+			cookTime: cookVal ? Number(cookVal) : null,
 			ingredients,
 			steps: document
 				.getElementById('recSteps')
@@ -495,6 +554,28 @@ async function deleteRecipe(id) {
 }
 
 // --- QUẢN LÝ KHO NGUYÊN LIỆU ---
+function getExpiryStatus(expiryDate) {
+	if (!expiryDate) return null;
+	const parts = expiryDate.split('-').map(Number);
+	if (parts.length !== 3) return null;
+	const exp = new Date(parts[0], parts[1] - 1, parts[2]);
+	const now = new Date();
+	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+	const diffDays = Math.round((exp - today) / 86400000);
+	const formatted = `${String(parts[2]).padStart(2, '0')}/${String(parts[1]).padStart(2, '0')}/${parts[0]}`;
+
+	if (diffDays < 0) {
+		return { expired: true, soon: false, formatted, badge: 'Đã hết hạn', badgeClass: 'bg-red-100 text-red-700', textClass: 'text-red-600 font-semibold' };
+	}
+	if (diffDays === 0) {
+		return { expired: true, soon: false, formatted, badge: 'Hết hạn hôm nay', badgeClass: 'bg-red-100 text-red-700', textClass: 'text-red-600 font-semibold' };
+	}
+	if (diffDays <= 7) {
+		return { expired: false, soon: true, formatted, badge: `Còn ${diffDays} ngày`, badgeClass: 'bg-amber-100 text-amber-800', textClass: 'text-amber-700 font-medium' };
+	}
+	return { expired: false, soon: false, formatted, badge: null, badgeClass: '', textClass: 'text-stone-500' };
+}
+
 function renderInventory() {
 	const list = document.getElementById('inventoryList');
 	const isAdmin = GitHubService.isAdmin();
@@ -508,18 +589,24 @@ function renderInventory() {
 	list.innerHTML = appData.ingredients
 		.map((ing) => {
 			const isLow = Number(ing.amount) <= Number(ing.min || 0);
-			if (isLow) lowStockCount++;
+			const exp = getExpiryStatus(ing.expiryDate);
+			const isAlert = isLow || (exp && exp.expired);
+			if (isAlert) lowStockCount++;
 
 			return `
-        <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isLow ? 'bg-red-50/60 -mx-4 px-4 rounded-lg' : ''}">
+        <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isAlert ? 'bg-red-50/60 -mx-4 px-4 rounded-lg' : ''}">
             <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="font-semibold text-stone-800">${ing.name}</span>
                     ${isLow ? '<span class="text-[11px] bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">Sắp hết</span>' : ''}
+                    ${exp && exp.badge ? `<span class="text-[11px] ${exp.badgeClass} px-2 py-0.5 rounded-full font-medium">${exp.badge}</span>` : ''}
                 </div>
-                <p class="text-sm ${isLow ? 'text-red-600 font-bold' : 'text-stone-600'}">
-                    Còn lại: ${ing.amount} ${ing.unit}
-                </p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
+                    <p class="${isLow ? 'text-red-600 font-bold' : 'text-stone-600'}">
+                        Còn lại: ${ing.amount} ${ing.unit}
+                    </p>
+                    ${exp ? `<p class="text-xs ${exp.textClass}"><i class="fa-regular fa-calendar mr-1"></i>HSD: ${exp.formatted}</p>` : ''}
+                </div>
             </div>
 
             ${
@@ -565,6 +652,7 @@ function openIngredientModal(id = null) {
 		document.getElementById('ingAmount').value = ing.amount;
 		document.getElementById('ingUnit').value = ing.unit;
 		document.getElementById('ingMin').value = ing.min || 0;
+		document.getElementById('ingExpiry').value = ing.expiryDate || '';
 	} else {
 		document.getElementById('ingModalTitle').innerText = 'Thêm nguyên liệu mới';
 		document.getElementById('ingId').value = '';
@@ -572,6 +660,7 @@ function openIngredientModal(id = null) {
 		document.getElementById('ingAmount').value = '';
 		document.getElementById('ingUnit').value = 'gram';
 		document.getElementById('ingMin').value = '50';
+		document.getElementById('ingExpiry').value = '';
 	}
 	document.getElementById('ingredientModal').classList.remove('hidden');
 }
@@ -579,12 +668,14 @@ function openIngredientModal(id = null) {
 async function handleSaveIngredient(e) {
 	e.preventDefault();
 	const id = document.getElementById('ingId').value;
+	const expiryDate = document.getElementById('ingExpiry').value;
 	const obj = {
 		id: id || 'ing_' + Date.now(),
 		name: document.getElementById('ingName').value.trim(),
 		amount: Number(document.getElementById('ingAmount').value),
 		unit: document.getElementById('ingUnit').value.trim(),
 		min: Number(document.getElementById('ingMin').value),
+		expiryDate: expiryDate || null,
 	};
 
 	if (id) {
@@ -651,6 +742,27 @@ function clearSettings() {
 	closeModal('settingsModal');
 	updateAdminUI();
 	loadAllData();
+}
+
+function openImageLightbox(index) {
+	if (!lightboxImages.length) return;
+	lightboxIndex = index;
+	renderLightboxImage();
+	document.getElementById('imageLightboxModal').classList.remove('hidden');
+}
+
+function renderLightboxImage() {
+	document.getElementById('lightboxImg').src = lightboxImages[lightboxIndex];
+	const hasMany = lightboxImages.length > 1;
+	document.getElementById('lightboxPrev').classList.toggle('hidden', !hasMany);
+	document.getElementById('lightboxNext').classList.toggle('hidden', !hasMany);
+	document.getElementById('lightboxCounter').innerText = hasMany ? `${lightboxIndex + 1} / ${lightboxImages.length}` : '';
+}
+
+function changeLightboxImage(delta) {
+	if (lightboxImages.length <= 1) return;
+	lightboxIndex = (lightboxIndex + delta + lightboxImages.length) % lightboxImages.length;
+	renderLightboxImage();
 }
 
 function closeModal(id) {
