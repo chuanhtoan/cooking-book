@@ -76,6 +76,13 @@
       "amount": 500,
       "unit": "gram",
       "min": 0
+    },
+    {
+      "id": "ing_1796035344373",
+      "name": "Sữa đặc",
+      "amount": 500,
+      "unit": "ml",
+      "min": 0
     }
   ],
   "recipes": [
