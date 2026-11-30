@@ -80,10 +80,34 @@
       "videoUrl": "https://youtu.be/J3Pgv-Qfa2Y?si=ajmYFeeSkgLtD58w",
       "ingredients": [
         {
-          "ingredientId": "",
-          "name": "Bơ Lạt",
+          "ingredientId": "ing_1796034225189",
+          "name": "Bơ lạt",
           "amount": 140,
           "unit": "gram"
+        },
+        {
+          "ingredientId": "ing_1",
+          "name": "Trứng gà",
+          "amount": 1,
+          "unit": "quả"
+        },
+        {
+          "ingredientId": "ing_9",
+          "name": "Đường bột",
+          "amount": 90,
+          "unit": "gram"
+        },
+        {
+          "ingredientId": "ing_2",
+          "name": "Bột mì đa dụng / bột số 11",
+          "amount": 180,
+          "unit": "gram"
+        },
+        {
+          "ingredientId": "ing_6",
+          "name": "Vani",
+          "amount": 2,
+          "unit": "ml"
         }
       ],
       "steps": [
