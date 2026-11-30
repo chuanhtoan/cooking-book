@@ -87,6 +87,41 @@
   ],
   "recipes": [
     {
+      "id": "rec_1796035543992",
+      "title": "Cacao nóng",
+      "category": "drink",
+      "images": [],
+      "videoUrl": "https://youtu.be/kfnrzZ1zEYM?si=ouY0z41nDsW_sObZ",
+      "ingredients": [
+        {
+          "ingredientId": "ing_1796035328945",
+          "name": "Cacao",
+          "amount": 30,
+          "unit": "gram"
+        },
+        {
+          "ingredientId": "ing_1796035344373",
+          "name": "Sữa đặc",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "ing_5",
+          "name": "Sữa tươi không đường",
+          "amount": 50,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Bước 1: Cho bột cacao vào ly",
+        "Bước 2: Cho sữa đặc vào, khuấy tan",
+        "Bước 3: Cho sữa tươi vào, khuấy tan",
+        "Bước 4: Cho 150ml nước sôi vào, khuấy đều",
+        "Bước 5: Rắc bột cacao dư lên mặt trên"
+      ],
+      "notes": ""
+    },
+    {
       "id": "rec_1796034051361",
       "title": "Bánh Quy Bơ",
       "category": "baking",
