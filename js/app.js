@@ -100,15 +100,24 @@ function filterCategory(cat) {
 // Hệ số quy về đơn vị cơ sở: ml (thể tích) và gram (khối lượng)
 const UNIT_FACTORS = {
 	// Thể tích → ml
-	ml: 1, milliliter: 1,
-	l: 1000, liter: 1000, lít: 1000,
-	tsp: 5, teaspoon: 5,
-	tbsp: 15, tablespoon: 15,
+	ml: 1,
+	milliliter: 1,
+	l: 1000,
+	liter: 1000,
+	lít: 1000,
+	tsp: 5,
+	teaspoon: 5,
+	tbsp: 15,
+	tablespoon: 15,
 	cup: 240,
 	// Khối lượng → gram
-	g: 1, gram: 1, gam: 1,
-	kg: 1000, kilogram: 1000,
-	lb: 453.592, oz: 28.3495,
+	g: 1,
+	gram: 1,
+	gam: 1,
+	kg: 1000,
+	kilogram: 1000,
+	lb: 453.592,
+	oz: 28.3495,
 };
 const VOLUME_SET = new Set(['ml', 'milliliter', 'l', 'liter', 'lít', 'tsp', 'teaspoon', 'tbsp', 'tablespoon', 'cup']);
 const WEIGHT_SET = new Set(['g', 'gram', 'gam', 'kg', 'kilogram', 'lb', 'oz']);
@@ -127,13 +136,15 @@ function convertUnit(amount, fromUnit, toUnit) {
 	const from = normalizeUnit(fromUnit);
 	const to = normalizeUnit(toUnit);
 	if (from === to) return Number(amount);
-	const ff = UNIT_FACTORS[from], tf = UNIT_FACTORS[to];
+	const ff = UNIT_FACTORS[from],
+		tf = UNIT_FACTORS[to];
 	if (!ff || !tf || unitType(from) !== unitType(to)) return null;
 	return (Number(amount) * ff) / tf;
 }
 // Kiểm tra kho có đủ không, tính quy đổi đơn vị
 function hasEnoughStock(reqAmount, reqUnit, stockAmount, stockUnit) {
-	const reqN = normalizeUnit(reqUnit), stockN = normalizeUnit(stockUnit);
+	const reqN = normalizeUnit(reqUnit),
+		stockN = normalizeUnit(stockUnit);
 	if (reqN === stockN) return Number(stockAmount) >= Number(reqAmount);
 	const reqInStockUnit = convertUnit(reqAmount, reqUnit, stockUnit);
 	if (reqInStockUnit !== null) return Number(stockAmount) >= reqInStockUnit;
@@ -198,7 +209,7 @@ function renderRecipes() {
 			const cook = Number(r.cookTime) || 0;
 			const timeHtml =
 				prep > 0 || cook > 0
-					? `<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500 mt-1">
+					? `<div class="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-stone-500 mt-1">
                         ${prep > 0 ? `<span><i class="fa-regular fa-clock mr-1"></i>Chuẩn bị: ${formatDuration(prep)}</span>` : ''}
                         ${cook > 0 ? `<span><i class="fa-solid fa-fire text-amber-500 mr-1"></i>Nấu: ${formatDuration(cook)}</span>` : ''}
                     </div>`
@@ -565,13 +576,34 @@ function getExpiryStatus(expiryDate) {
 	const formatted = `${String(parts[2]).padStart(2, '0')}/${String(parts[1]).padStart(2, '0')}/${parts[0]}`;
 
 	if (diffDays < 0) {
-		return { expired: true, soon: false, formatted, badge: 'Đã hết hạn', badgeClass: 'bg-red-100 text-red-700', textClass: 'text-red-600 font-semibold' };
+		return {
+			expired: true,
+			soon: false,
+			formatted,
+			badge: 'Đã hết hạn',
+			badgeClass: 'bg-red-100 text-red-700',
+			textClass: 'text-red-600 font-semibold',
+		};
 	}
 	if (diffDays === 0) {
-		return { expired: true, soon: false, formatted, badge: 'Hết hạn hôm nay', badgeClass: 'bg-red-100 text-red-700', textClass: 'text-red-600 font-semibold' };
+		return {
+			expired: true,
+			soon: false,
+			formatted,
+			badge: 'Hết hạn hôm nay',
+			badgeClass: 'bg-red-100 text-red-700',
+			textClass: 'text-red-600 font-semibold',
+		};
 	}
 	if (diffDays <= 7) {
-		return { expired: false, soon: true, formatted, badge: `Còn ${diffDays} ngày`, badgeClass: 'bg-amber-100 text-amber-800', textClass: 'text-amber-700 font-medium' };
+		return {
+			expired: false,
+			soon: true,
+			formatted,
+			badge: `Còn ${diffDays} ngày`,
+			badgeClass: 'bg-amber-100 text-amber-800',
+			textClass: 'text-amber-700 font-medium',
+		};
 	}
 	return { expired: false, soon: false, formatted, badge: null, badgeClass: '', textClass: 'text-stone-500' };
 }
@@ -756,7 +788,9 @@ function renderLightboxImage() {
 	const hasMany = lightboxImages.length > 1;
 	document.getElementById('lightboxPrev').classList.toggle('hidden', !hasMany);
 	document.getElementById('lightboxNext').classList.toggle('hidden', !hasMany);
-	document.getElementById('lightboxCounter').innerText = hasMany ? `${lightboxIndex + 1} / ${lightboxImages.length}` : '';
+	document.getElementById('lightboxCounter').innerText = hasMany
+		? `${lightboxIndex + 1} / ${lightboxImages.length}`
+		: '';
 }
 
 function changeLightboxImage(delta) {
