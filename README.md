@@ -1,4 +1,4 @@
-# 🥐 Sổ Tay Bếp & Quầy Bar (Kitchen & Bar Recipe Book)
+# 🥐 Sổ Tay Nấu ăn (Cooking Recipe Book)
 
 Ứng dụng web tĩnh (HTML/CSS/JS) lưu trữ công thức làm bánh, pha chế và quản lý tồn kho nguyên liệu tại nhà. Toàn bộ dữ liệu và hình ảnh được lưu trực tiếp trên GitHub Repository thông qua **GitHub REST API** mà không cần backend hay database riêng.
 

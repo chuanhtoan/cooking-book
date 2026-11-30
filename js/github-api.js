@@ -122,6 +122,47 @@ const GitHubService = {
 		return `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${path}`;
 	},
 
+	// Xóa một file ảnh khỏi repo GitHub (chỉ xóa ảnh được host trên repo của mình)
+	async deleteImage(imageUrl) {
+		const cfg = this.getConfig();
+		if (!this.isAdmin()) return;
+
+		// Chỉ xóa ảnh thuộc repo hiện tại (raw.githubusercontent.com)
+		const pattern = new RegExp(
+			`raw\\.githubusercontent\\.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/(.+)`
+		);
+		const match = imageUrl.match(pattern);
+		if (!match) return; // Ảnh ngoài (external), bỏ qua
+
+		const path = match[1];
+		const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
+
+		// Lấy SHA hiện tại của file
+		const shaRes = await fetch(apiUrl, {
+			headers: {
+				Authorization: `Bearer ${cfg.token}`,
+				Accept: 'application/vnd.github.v3+json',
+			},
+		});
+		if (!shaRes.ok) return; // File có thể đã bị xóa trước đó
+
+		const fileData = await shaRes.json();
+
+		await fetch(apiUrl, {
+			method: 'DELETE',
+			headers: {
+				Authorization: `Bearer ${cfg.token}`,
+				Accept: 'application/vnd.github.v3+json',
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				message: `Delete image ${path}`,
+				sha: fileData.sha,
+				branch: cfg.branch,
+			}),
+		});
+	},
+
 	compressImage(file, maxWidth, quality) {
 		return new Promise((resolve, reject) => {
 			const reader = new FileReader();

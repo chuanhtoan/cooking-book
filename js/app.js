@@ -1,6 +1,7 @@
 let appData = { ingredients: [], recipes: [] };
 let currentCategory = 'all';
 let editingImages = []; // Lưu danh sách URL ảnh hiện tại khi sửa công thức
+let removedImages = []; // Lưu danh sách URL ảnh đã bị xóa khi sửa, để clean trên GitHub sau khi lưu
 
 // Khởi chạy ứng dụng
 document.addEventListener('DOMContentLoaded', async () => {
@@ -237,6 +238,7 @@ function openRecipeForm(id = null) {
 	document.getElementById('recipeForm').reset();
 	document.getElementById('formIngredientsList').innerHTML = '';
 	editingImages = [];
+	removedImages = [];
 
 	if (id) {
 		const r = appData.recipes.find((item) => item.id === id);
@@ -274,6 +276,7 @@ function renderExistingImagesPreview() {
 }
 
 function removeExistingImage(idx) {
+	removedImages.push(editingImages[idx]); // Track để xóa trên GitHub sau khi lưu
 	editingImages.splice(idx, 1);
 	renderExistingImagesPreview();
 }
@@ -366,6 +369,15 @@ async function handleSaveRecipe(e) {
 		showLoading('Đang lưu file data.json...');
 		await GitHubService.saveData(appData, `Save recipe: ${recipeObj.title}`);
 
+		// Xóa các ảnh đã bị bỏ khỏi GitHub (fire-and-forget, không block UI)
+		if (removedImages.length > 0) {
+			showLoading(`Đang dọn ${removedImages.length} ảnh cũ...`);
+			for (const url of removedImages) {
+				await GitHubService.deleteImage(url).catch(() => {}); // Bỏ qua lỗi nếu ảnh đã bị xóa
+			}
+			removedImages = [];
+		}
+
 		closeModal('formModal');
 		renderRecipes();
 	} catch (err) {
@@ -377,12 +389,25 @@ async function handleSaveRecipe(e) {
 
 async function deleteRecipe(id) {
 	if (!confirm('Bạn chắc chắn muốn xóa công thức này?')) return;
+
+	// Lưu danh sách ảnh trước khi xóa khỏi appData
+	const recipe = appData.recipes.find((r) => r.id === id);
+	const imagesToDelete = recipe ? [...(recipe.images || [])] : [];
+
 	showLoading('Đang xóa công thức...');
 	try {
 		appData.recipes = appData.recipes.filter((r) => r.id !== id);
 		await GitHubService.saveData(appData, `Delete recipe ${id}`);
 		closeModal('detailModal');
 		renderRecipes();
+
+		// Xóa toàn bộ ảnh của công thức khỏi GitHub
+		if (imagesToDelete.length > 0) {
+			showLoading(`Đang xóa ${imagesToDelete.length} hình ảnh...`);
+			for (const url of imagesToDelete) {
+				await GitHubService.deleteImage(url).catch(() => {});
+			}
+		}
 	} catch (err) {
 		alert(err.message);
 	} finally {
