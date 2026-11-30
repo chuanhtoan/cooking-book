@@ -69,7 +69,9 @@
       "id": "rec_1",
       "title": "Gato Vani (cho khuôn tròn 16cm)",
       "category": "baking",
-      "images": [],
+      "images": [
+        "https://raw.githubusercontent.com/chuanhtoan/cooking-book/master/images/1796033534885_27548751_8b30_43ac_acfa_b4294ba13f80.jpg.jpg"
+      ],
       "videoUrl": "https://youtu.be/GUmHzpc-y1g?si=v1FVkdAB-nqZOX-Q",
       "ingredients": [
         {
