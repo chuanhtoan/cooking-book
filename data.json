@@ -76,7 +76,9 @@
       "id": "rec_1796034051361",
       "title": "Bánh Quy Bơ",
       "category": "baking",
-      "images": [],
+      "images": [
+        "https://raw.githubusercontent.com/chuanhtoan/cooking-book/master/images/1796035006668_af0c1107_b645_490b_91a5_ab2a5c5266815.jpg.jpg"
+      ],
       "videoUrl": "https://youtu.be/J3Pgv-Qfa2Y?si=ajmYFeeSkgLtD58w",
       "ingredients": [
         {
