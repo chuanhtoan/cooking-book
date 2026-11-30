@@ -66,6 +66,25 @@
   ],
   "recipes": [
     {
+      "id": "rec_1796034051361",
+      "title": "Bánh Quy Bơ",
+      "category": "baking",
+      "images": [],
+      "videoUrl": "https://youtu.be/J3Pgv-Qfa2Y?si=ajmYFeeSkgLtD58w",
+      "ingredients": [
+        {
+          "ingredientId": "",
+          "name": "Bơ Lạt",
+          "amount": 140,
+          "unit": "gram"
+        }
+      ],
+      "steps": [
+        "."
+      ],
+      "notes": ""
+    },
+    {
       "id": "rec_1",
       "title": "Gato Vani",
       "category": "baking",
