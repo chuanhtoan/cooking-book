@@ -2,7 +2,7 @@
   "ingredients": [
     {
       "id": "ing_1",
-      "name": "Trứng gà (60g/quả cả vỏ)",
+      "name": "Trứng gà",
       "amount": 3,
       "unit": "quả",
       "min": 0
