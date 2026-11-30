@@ -69,6 +69,13 @@
       "amount": 500,
       "unit": "gram",
       "min": 0
+    },
+    {
+      "id": "ing_1796035328945",
+      "name": "Cacao",
+      "amount": 500,
+      "unit": "gram",
+      "min": 0
     }
   ],
   "recipes": [
