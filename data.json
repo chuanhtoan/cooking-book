@@ -31,7 +31,7 @@
     {
       "id": "ing_5",
       "name": "Sữa tươi không đường",
-      "amount": 600,
+      "amount": 550,
       "unit": "ml",
       "min": 0
     },
@@ -73,14 +73,14 @@
     {
       "id": "ing_1796035328945",
       "name": "Cacao",
-      "amount": 500,
+      "amount": 470,
       "unit": "gram",
       "min": 0
     },
     {
       "id": "ing_1796035344373",
       "name": "Sữa đặc",
-      "amount": 125,
+      "amount": 65,
       "unit": "ml",
       "min": 0,
       "expiryDate": "2026-12-25"
