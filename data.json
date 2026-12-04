@@ -31,9 +31,10 @@
     {
       "id": "ing_5",
       "name": "Sữa tươi không đường",
-      "amount": 550,
+      "amount": 400,
       "unit": "ml",
-      "min": 0
+      "min": 0,
+      "expiryDate": null
     },
     {
       "id": "ing_6",
