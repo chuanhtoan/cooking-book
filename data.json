@@ -80,9 +80,10 @@
     {
       "id": "ing_1796035344373",
       "name": "Sữa đặc",
-      "amount": 500,
+      "amount": 125,
       "unit": "ml",
-      "min": 0
+      "min": 0,
+      "expiryDate": "2026-12-25"
     }
   ],
   "recipes": [
