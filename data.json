@@ -74,9 +74,10 @@
     {
       "id": "ing_1796035328945",
       "name": "Cacao",
-      "amount": 470,
+      "amount": 440,
       "unit": "gram",
-      "min": 0
+      "min": 0,
+      "expiryDate": null
     },
     {
       "id": "ing_1796035344373",
